@@ -27,9 +27,9 @@ WarehousesPage.jsx ──▶ api/client.js ──▶ /api/warehouses ──▶ v
 |---|---|---|
 | `backend/src/models/Warehouse.js` | Schema de almacén | 22, 23 |
 | `backend/src/controllers/warehouses.controller.js` | Listar, detalle, crear, editar y eliminar en cascada | 22–28, 47 |
-| `backend/src/routes/warehouses.routes.js` | Rutas con `verifyToken` y `requireRole('admin')` | 09, 24 |
-| `backend/tests/warehouses.test.js` | Pruebas Vitest + Supertest | 22–29, 47, 09, 40–42 |
-| `frontend/src/pages/WarehousesPage.jsx` | Tabla, formulario, alertas de eliminación | 10, 22–29, 47 |
+| `backend/src/routes/warehouses.routes.js` | Rutas con `verifyToken` y `requireRole('admin')` | 22–29, 47 |
+| `backend/tests/warehouses.test.js` | Pruebas Vitest + Supertest | 22–29, 47 |
+| `frontend/src/pages/WarehousesPage.jsx` | Tabla, formulario, alertas de eliminación | 22–29, 47 |
 | `frontend/src/api/warehouses.js` | Llamadas a la API con el cliente común | — |
 
 ## 3. Modelo de datos: Warehouse (colección `warehouses`)
@@ -57,18 +57,18 @@ Todas las rutas requieren `Authorization: Bearer <token>`. Formato común:
 | Método | Ruta | Acceso | Respuesta correcta | Errores | RF |
 |---|---|---|---|---|---|
 | GET | `/api/warehouses` | sesión | 200 `[{ _id, name, location, description, productCount }]` | 401 | 24 |
-| GET | `/api/warehouses/:id` | sesión | 200 `{ _id, name, location, description, productCount }` | 401, 404 | 24, 42 |
-| POST | `/api/warehouses` | admin | 201 almacén creado | 400, 401, 403, 409 | 22, 23, 41 |
-| PUT | `/api/warehouses/:id` | admin | 200 almacén actualizado | 400, 401, 403, 404, 409 | 25, 23, 42 |
+| GET | `/api/warehouses/:id` | sesión | 200 `{ _id, name, location, description, productCount }` | 401, 404 | 24 |
+| POST | `/api/warehouses` | admin | 201 almacén creado | 400, 401, 403, 409 | 22, 23 |
+| PUT | `/api/warehouses/:id` | admin | 200 almacén actualizado | 400, 401, 403, 404, 409 | 23, 25 |
 | DELETE | `/api/warehouses/:id?confirmCount=N` | admin | 200 `{ deletedProducts }` | 400, 401, 403, 404, 409 | 26–28, 47 |
 
 Códigos de error del módulo (tabla del Plan 001):
 
 | HTTP | `code` | Cuándo | RF |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | Falta `name` o `location`, longitud inválida, o falta `confirmCount` en DELETE (`fields` indica cuál) | 41 |
-| 403 | `FORBIDDEN` | Un empleado intenta crear, editar o eliminar | 09 |
-| 404 | `NOT_FOUND` | El almacén no existe o el `:id` no es un ObjectId válido | 42 |
+| 400 | `VALIDATION_ERROR` | Falta `name` o `location`, longitud inválida, o falta `confirmCount` en DELETE (`fields` indica cuál) | — |
+| 403 | `FORBIDDEN` | Un empleado intenta crear, editar o eliminar | — |
+| 404 | `NOT_FOUND` | El almacén no existe o el `:id` no es un ObjectId válido | — |
 | 409 | `DUPLICATE_WAREHOUSE` | El nombre ya existe (al crear o al editar) | 23 |
 | 409 | `WAREHOUSE_COUNT_CHANGED` | El número de productos cambió antes de confirmar; `data.productCount` trae el actual | 47 |
 
@@ -93,7 +93,7 @@ const session = await mongoose.startSession();
 try {
   await session.withTransaction(async () => {
     const warehouse = await Warehouse.findById(id).session(session);
-    if (!warehouse) throw notFound();                       // RF-42
+    if (!warehouse) throw notFound();
     const count = await Product.countDocuments({ warehouse: id }).session(session);
     if (count !== confirmCount) throw countChanged(count);  // RF-47 → 409
     await Product.deleteMany({ warehouse: id }).session(session);   // RF-28
@@ -112,11 +112,11 @@ try {
 
 - **Tabla:** nombre, ubicación y número de productos (RF-24).
 - **Administrador:** botones «Nuevo almacén», «Editar» y «Eliminar».
-- **Empleado:** la misma tabla sin esos botones (RF-10). Si llama a la API
-  por fuera, el backend lo rechaza (RF-09).
+- **Empleado:** la misma tabla sin esos botones. Si llama a la API
+  por fuera, el backend lo rechaza con 403.
 - **Formulario (crear y editar):** campos nombre, ubicación y descripción
   opcional, con `FormField`. Los errores de la API se muestran junto al campo
-  que indica `fields` (RF-41); el 409 `DUPLICATE_WAREHOUSE` se muestra en el
+  que indica `fields`; el 409 `DUPLICATE_WAREHOUSE` se muestra en el
   campo nombre (RF-23).
 - **Lista vacía:** `EmptyState` con «Registra tu primer almacén» para el
   administrador y «No hay almacenes registrados» para el empleado.
@@ -157,11 +157,7 @@ En `backend/tests/warehouses.test.js`, con el RF en el nombre de cada prueba
   productos desaparecen; B y sus 2 productos siguen.
 - `RF-47`: eliminar con `confirmCount=2` cuando hay 3 → 409
   `WAREHOUSE_COUNT_CHANGED`, `productCount: 3`, y no se borra nada.
-- `RF-09`: un empleado hace POST, PUT y DELETE → 403.
-- `RF-41` y `RF-42`: sin nombre → 400 con `fields.name`; ID inexistente o mal
-  formado → 404.
-- `RF-40`: crear, reiniciar el backend y volver a consultar (prueba manual).
-- **Frontend (manual con evidencia):** RF-10, RF-26, RF-27, RF-29 y RF-47 en
+- **Frontend (manual con evidencia):** RF-26, RF-27, RF-29 y RF-47 en
   Chrome, Edge y Firefox, con nombres con acentos y «ñ».
 - **Rendimiento:** con `seed-products.js` (500 productos), `GET
   /api/warehouses` y `DELETE` responden en menos de 2 s.

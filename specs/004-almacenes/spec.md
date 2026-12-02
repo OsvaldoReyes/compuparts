@@ -3,35 +3,33 @@
 - **Ticket de Jira:** CP-90
 - **Tareas de Jira:** CP-58 a CP-62
 - **Responsable:** Julio César López Miranda
-- **Revisión cruzada:** Oscar Yael Ruiz García (módulo de productos, Spec 005)
 - **Spec general de referencia:** Spec 001, MVP de CompuParts (inventario por almacén)
 - **Estado:** Borrador, pendiente de aprobación del Product Owner
 
 ## 1. Problema y objetivo
 
-CompuParts guarda sus componentes de PC en varios almacenes. Para saber dónde
-está cada producto, primero hay que registrar los almacenes y mantenerlos al
-día. Un almacén es un **lugar físico** (nombre y ubicación), no una categoría
-de producto.
+CompuParts vende componentes de PC y los guarda en varios almacenes. Sin un
+registro central no se sabe con certeza qué productos hay, cuántas piezas
+quedan ni en qué almacén están.
 
-Este módulo cubre la parte de almacenes del MVP en backend y frontend: alta,
-consulta con el número de productos, edición y eliminación, incluida la
-**eliminación en cascada** de los productos del almacén. Los números de
-requisito son los del Spec 001, para mantener la trazabilidad.
+Este módulo cubre la parte de almacenes del MVP, en backend y frontend: el
+administrador registra, consulta, edita y elimina almacenes (incluida la
+eliminación en cascada de sus productos), y cualquier usuario con sesión
+consulta los almacenes. Los números de requisito son los del Spec 001, para
+mantener la trazabilidad.
 
 ## 2. Usuarios
 
-- **Administrador:** crea, consulta, edita y elimina almacenes.
-- **Empleado:** solo consulta los almacenes y su número de productos. No
-  puede modificar nada.
+- **Administrador:** da de alta, consulta, edita y elimina almacenes.
+- **Empleado:** solo consulta los almacenes. No puede crear, editar ni
+  eliminar nada.
 
 ## 3. Historias de usuario
 
-- **H4:** Como administrador quiero registrar, consultar, editar y eliminar
-  almacenes para saber en qué lugar está guardado el inventario.
-- **H6 (parte de almacenes):** Como empleado quiero consultar los almacenes y
-  cuántos productos tiene cada uno para saber dónde buscar un componente, sin
-  riesgo de modificar datos.
+- **H4:** Como administrador quiero dar de alta, consultar, editar y eliminar
+  almacenes para organizar dónde se guarda la mercancía.
+- **H6 (parte de almacenes):** Como empleado quiero consultar almacenes y
+  productos para saber qué hay y dónde está, sin riesgo de modificar datos.
 
 ## 4. Requisitos funcionales de este módulo
 
@@ -61,72 +59,43 @@ este módulo.
   RF-27 y la confirmación, ENTONCES EL SISTEMA no eliminará nada y mostrará
   de nuevo la alerta con el número actualizado.
 
-Reglas generales del Spec 001 que también aplican a este módulo:
-
-- **RF-09:** un empleado que intente crear, editar o eliminar un almacén,
-  incluso llamando a la API directamente, recibe un rechazo como no
-  autorizado.
-- **RF-10:** el empleado no ve opciones de crear, editar ni eliminar.
-- **RF-40:** los almacenes se conservan después de reiniciar el backend.
-- **RF-41:** si falta el nombre o la ubicación, o tienen un formato inválido,
-  se indica qué campo corregir.
-- **RF-42:** consultar, editar o eliminar un almacén que no existe responde
-  que no se encontró.
-
 ## 5. Reglas de negocio
 
-- Un almacén puede tener muchos productos; cada producto pertenece a un solo
-  almacén (clarificación 1 del Spec 001).
-- El producto guarda la **referencia al identificador interno** del almacén,
-  nunca su nombre. Si el almacén cambia de nombre, sus productos siguen
-  asociados (acordado con Oscar en el Sprint 0).
-- El número de productos **no se guarda** en el almacén: se calcula a partir
-  de los productos en cada consulta, para que nunca quede desactualizado.
-- Eliminar un almacén con productos **está permitido**, pero solo después de
-  la alerta de RF-27 y su confirmación. Al confirmar se eliminan también sus
-  productos (clarificación 10 del Spec 001).
-- La eliminación es **todo o nada**: nunca queda un almacén eliminado con
-  productos huérfanos, ni productos eliminados con el almacén intacto.
+- Cada producto pertenece a un solo almacén (clarificación 1 del Spec 001).
+- Al eliminar un almacén con productos se muestra una alerta de confirmación
+  con el número de productos que contiene (clarificación 5).
+- Si se confirma la alerta, los productos del almacén se eliminan en cascada
+  junto con él (clarificación 10).
+- Si el número de productos cambió antes de confirmar, no se elimina nada y se
+  vuelve a pedir confirmación con el número actualizado (clarificación 12).
 
 ## 6. Requisitos no funcionales aplicables
 
 - **Rendimiento:** cada operación responde en menos de 2 s con hasta 500
-  productos, incluido el cálculo del número de productos por almacén.
-- **Codificación:** UTF-8; nombres y ubicaciones con acentos y «ñ» (por
-  ejemplo, «Almacén Peñón») se guardan y muestran sin alteración.
-- **Idioma:** mensajes en español latinoamericano (es-MX).
-- **Seguridad:** toda operación pasa por la verificación de sesión definida
-  en el Spec 001 (RF-04 a RF-06), y las de crear, editar y eliminar, además,
-  por la de rol (RF-09).
+  productos registrados.
+- **Codificación:** UTF-8; nombres y ubicaciones con acentos y «ñ» se guardan
+  y muestran sin alteración.
+- **Idioma:** interfaz y mensajes en español latinoamericano (es-MX).
+- **Plataforma:** últimas versiones de Chrome, Edge y Firefox en escritorio.
 
 ## 7. Casos límite
 
-- Nombre repetido con mayúsculas o espacios exteriores distintos
-  («Norte» / « norte ») → RF-23.
-- Renombrar un almacén con el nombre de otro que ya existe → RF-23.
-- Almacén sin productos → se pide confirmación igualmente (RF-26).
-- Cancelar cualquiera de las dos confirmaciones → no cambia nada (RF-29).
-- Alguien agrega, mueve o elimina productos mientras la alerta está abierta
-  → no se elimina nada y se muestra la alerta con el número nuevo (RF-47).
-- Eliminar un almacén con productos no afecta a los productos de los demás
-  almacenes → RF-28.
-- Almacén inexistente o con un identificador mal formado → RF-42.
-- Empleado que llama a la API para crear, editar o eliminar → RF-09.
-- Lista vacía de almacenes → el administrador ve un mensaje para registrar el
-  primero; el empleado ve que no hay datos.
+- Nombre de almacén repetido con mayúsculas o espacios exteriores distintos
+  → RF-23.
+- Eliminar un almacén con productos → RF-27, RF-28.
+- Se agregan o quitan productos mientras la alerta está abierta → RF-47.
+- Cancelar la confirmación de eliminación → RF-29.
+- Nombres o ubicaciones con acentos y «ñ» → se guardan y muestran sin
+  alteración (RNF de codificación).
+- Lista vacía de almacenes → el administrador ve un mensaje que lo invita a
+  registrar el primero; el empleado ve que no hay datos.
 
 ## 8. Fuera de alcance de este módulo
 
-- Historial de movimientos o transferencias entre almacenes.
-- Un mismo producto repartido en varios almacenes.
-- Capacidad máxima, mapas o geolocalización del almacén.
-- Eliminación lógica o papelera de reciclaje.
+Según el Spec 001: un mismo producto en varios almacenes, e historial de
+movimientos o transferencias.
 
 ## 9. Dudas abiertas
 
-- Ninguna propia del módulo. Las dudas de almacenes se resolvieron en la
-  clarificación del Spec 001: la 5 (alerta al eliminar con productos), la 10
-  (eliminación en cascada) y la 12 (cambio del número de productos durante la
-  alerta, RF-47).
-- Pendiente común del equipo: la aprobación del Product Owner de las
-  clarificaciones 11 y 12 (RF-45 a RF-47).
+- Ninguna. Las dudas de almacenes se resolvieron en la clarificación del
+  Spec 001 (clarificaciones 5, 10 y 12).
