@@ -1,86 +1,54 @@
-# Tareas — Spec 003
+# Tareas — Spec 003 · Módulo 2: Usuarios y base del frontend
 
-- **Ticket de Jira:** CP-89
+- **Épica de Jira:** CP-93 · **Historia:** CP-49
 - **Responsable de todas las tareas:** Naomi Montserrat Barrón Martínez
+- **Rama individual:** `naomi`
 
-Cada tarea indica los RF que cubre su ticket en Jira (campo «Cubre») y su
-condición de terminación. Cada tarea se trabaja en su rama
-`feature/CP-<n>-<descripcion>`, con commits que mencionan la clave de Jira y
-la tarea (por ejemplo `CP-27 T5: interceptor de sesión expirada`), y se integra
-a `master` mediante un Pull Request revisado (constitución nº 6). Solo se marca
-`[x]` cuando la tarea cumple su condición y está integrada en `master`.
+Cada tarea corresponde a un ticket de Jira. El contenido de cada tarea (qué se
+hace, RF que cubre, dependencias, «Hecho cuando» y evidencias) se toma de su
+ticket. Solo se marca `[x]` cuando el ticket cumple su «Hecho cuando» y tiene
+sus evidencias adjuntas.
 
-Orden sugerido: T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14.
+Orden según las fechas de entrega de Jira.
 
-## CP-18 — [H1] Configurar frontend: React + Vite, React Router y cliente Axios
+- [ ] T1. Configurar frontend · base del proyecto (RF: —) · Jira: CP-18 · Entrega: mié 2-dic · Depende de: —
+      Qué se hace: crear `frontend/` con React + Vite, React Router y Axios, con la estructura de plan.md §2 (`api/client.js`, `context/`, `hooks/`, `routes/`, `pages/`, `components/`) y `.env.example` con `VITE_API_URL`. `<meta charset="UTF-8">` en `index.html`.
+      Hecho cuando: `npm run dev` levanta la app en el puerto 5173 con las rutas `/login` y `/` configuradas.
+      Evidencias: captura de la app corriendo en el navegador; captura del árbol de carpetas de `frontend/src`; enlace al PR hacia `develop` con CP-18 en el título.
 
-- [ ] T1. Crear `frontend/` con React + Vite y React Router, y la estructura `src/api`, `context/`, `hooks/`, `routes/`, `pages/`, `components/` (RF: —) · Jira: CP-18
-      Hecho cuando: `npm run dev` levanta la aplicación en http://localhost:5173 con React Router configurado.
-- [ ] T2. Crear `api/client.js` (Axios) con la URL base desde `VITE_API_URL` y `.env.example` sin secretos (RF: —) · Jira: CP-18 · Depende de: T1
-      Hecho cuando: una llamada a la API real usa la URL de `VITE_API_URL` y `.env` no está en el repositorio.
+- [ ] T2. Componentes comunes de avisos y errores (RF-41, RF-43) · Jira: CP-56 · Entrega: jue 3-dic · Depende de: CP-18
+      Qué se hace: componentes reutilizables `ConfirmDialog` (confirmaciones), `EmptyState` (listas vacías), `ErrorMessage` (errores de la API con su campo) y `FormField`. Los usan Julio y Oscar en sus pantallas. Cubre también los casos límite de listas vacías.
+      Hecho cuando: los cuatro componentes están en `develop` y Julio y Oscar saben cómo usarlos.
+      Evidencias: captura de cada componente renderizado (diálogo, lista vacía, mensaje de error); enlace al PR con CP-56; mensaje o comentario avisando a Julio y Oscar que ya están disponibles.
 
-## CP-27 — [H1] Pantalla de login, AuthContext, useAuth y ProtectedRoute
+- [ ] T3. API de usuarios (RF-13, RF-14, RF-15, RF-16, RF-17, RF-18, RF-19, RF-20, RF-21, RF-42) · Jira: CP-54 · Entrega: lun 7-dic · Depende de: CP-26, CP-51
+      Qué se hace: CRUD de `/api/users` solo para admin (plan.md §4): alta, lista, detalle, edición de nombre/rol/contraseña y eliminación. Reglas: correo duplicado → 409, contraseña < 8 o rol inválido → 400, autoeliminación o quitarse el rol → 403 `SELF_ACTION_FORBIDDEN`; nunca devolver el hash. Usa el modelo `User` y los middlewares que hace Diego Joel.
+      Hecho cuando: todas las reglas responden con su código y ninguna respuesta incluye `passwordHash`.
+      Evidencias: capturas de Postman: alta correcta, correo duplicado con mayúsculas (409), contraseña corta (400), autoeliminación (403); captura de la lista de usuarios sin contraseñas; enlace al PR con CP-54.
 
-- [ ] T3. Crear `AuthContext` y el hook `useAuth()` (`user`, `isAdmin`, `login()`, `logout()`), con el token en `localStorage` (`compuparts_token`) y validación con `GET /auth/me` al recargar (RF-01, RF-08) · Jira: CP-27 · Depende de: T2, CP-25 (backend)
-      Hecho cuando: al recargar con sesión activa se conserva el usuario; con un token inválido o sin token se muestra `/login`.
-- [ ] T4. Pantalla de inicio de sesión con el mensaje «Correo o contraseña incorrectos» (RF-01, RF-02) · Jira: CP-27 · Depende de: T3
-      Hecho cuando: contra la API real, un administrador y un empleado entran a la pantalla principal de su rol, y con credenciales incorrectas aparece el mensaje exacto de RF-02.
-- [ ] T5. Interceptores de Axios: enviar `Authorization: Bearer <token>`; 401 `TOKEN_EXPIRED` → «Tu sesión expiró»; 401 `AUTH_REQUIRED`/`TOKEN_INVALID` → `/login`; 403 → mensaje sin cerrar sesión (RF-06, RF-08) · Jira: CP-27 · Depende de: T3, CP-26 (backend)
-      Hecho cuando: contra la API real, con un token expirado de prueba se regresa a `/login` con «Tu sesión expiró».
-- [ ] T6. `ProtectedRoute` y `AdminRoute` aplicados a las rutas (RF-08) · Jira: CP-27 · Depende de: T3
-      Hecho cuando: sin sesión, cualquier dirección protegida lleva a `/login`.
+- [ ] T4. Pantalla de usuarios (RF-11, RF-13, RF-14, RF-15, RF-16, RF-17, RF-18, RF-19, RF-20, RF-21) · Jira: CP-57 · Entrega: mar 8-dic · Depende de: CP-56, CP-54
+      Qué se hace: pantalla de usuarios solo para administrador: lista (nombre, correo y rol), alta, edición y eliminación con confirmación. La opción de eliminarse a sí mismo aparece desactivada. Muestra los errores de la API con `ErrorMessage`.
+      Hecho cuando: el administrador hace el CRUD completo desde la pantalla contra la API real.
+      Evidencias: capturas de la lista de usuarios, alta correcta, error de correo duplicado, edición y diálogo de eliminación; captura del botón de autoeliminación desactivado; enlace al PR con CP-57.
 
-## CP-22 — [H2] Navbar según rol y botón de cerrar sesión
+- [ ] T5. Pruebas de usuarios (RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-17, RF-18, RF-19, RF-20, RF-21) · Jira: CP-55 · Entrega: mar 8-dic · Depende de: CP-54
+      Qué se hace: pruebas con Vitest + Supertest de la API de usuarios: alta, duplicado con mayúsculas, contraseña corta, rol inválido, edición, eliminación, autoeliminación y acceso de empleado (403).
+      Hecho cuando: `npm test` pasa en verde con al menos un caso por RF.
+      Evidencias: captura de `npm test` en verde; enlace al PR con CP-55.
 
-- [ ] T7. Navbar que muestra opciones según el rol y botón «Cerrar sesión» que borra el token y navega a `/login` (RF-07, RF-10, RF-11) · Jira: CP-22 · Depende de: T3, T6
-      Hecho cuando: con sesión de empleado no aparecen la sección de usuarios ni botones de modificar, y al cerrar sesión se borra el token y se muestra `/login`.
-
-## CP-56 — Componentes comunes: ConfirmDialog, EmptyState, ErrorMessage, FormField
-
-- [ ] T8. Componentes reutilizables para mostrar errores de la API por campo (`fields`), errores generales y listas vacías (RF-41, RF-43) · Jira: CP-56 · Depende de: T1
-      Hecho cuando: un formulario enviado vacío marca cada campo con su mensaje, un error del servidor muestra un mensaje comprensible sin detalles internos, una lista vacía muestra su aviso, y los componentes están disponibles para usuarios, almacenes y productos.
-
-## CP-57 — Pantalla de usuarios (lista, formulario y eliminación)
-
-- [ ] T9. Pantalla de usuarios solo para administrador con la lista de nombre, correo y rol (RF-11, RF-17, RF-18) · Jira: CP-57 · Depende de: T6, T8, CP-54 (backend)
-      Hecho cuando: el administrador ve la lista real sin contraseñas ni hashes, y un empleado no puede ver la pantalla.
-- [ ] T10. Formulario de alta: nombre, correo, contraseña (mínimo 8) y rol administrador/empleado; error de correo duplicado (RF-13, RF-14, RF-15, RF-16) · Jira: CP-57 · Depende de: T9
-      Hecho cuando: un alta válida aparece en la lista; un correo duplicado con mayúsculas o espacios distintos y una contraseña de 7 caracteres se rechazan con su mensaje.
-- [ ] T11. Edición de nombre, rol y contraseña; el administrador no puede quitarse su propio rol (RF-19, RF-21) · Jira: CP-57 · Depende de: T10
-      Hecho cuando: los cambios se ven en la lista tras guardar y la fila del propio administrador no permite cambiar su rol.
-- [ ] T12. Eliminación con confirmación; la autoeliminación está desactivada en la interfaz (RF-20, RF-21) · Jira: CP-57 · Depende de: T8, T9
-      Hecho cuando: confirmar elimina al usuario (que ya no puede iniciar sesión), cancelar no cambia nada y el administrador no puede eliminarse.
-
-## CP-66 — Vista de solo lectura para empleado
-
-- [ ] T13. Con sesión de empleado, las pantallas de almacenes y productos ocultan crear, editar y eliminar, y la sección de usuarios no aparece (RF-09, RF-10) · Jira: CP-66 · Depende de: T3, CP-61 (almacenes) y CP-41 (productos)
-      Hecho cuando: con sesión de empleado no aparece ninguna opción de modificar en almacenes ni productos, y un intento rechazado por la API muestra el mensaje de no autorizado.
-
-## CP-53 — Verificar cierre de sesión y rutas protegidas (evidencia)
-
-- [ ] T14. Prueba manual con capturas: al cerrar sesión se borra el token y no se puede volver a pantallas protegidas con «atrás» ni escribiendo la URL (RF-07, RF-08) · Jira: CP-53 · Depende de: T6, T7
-      Hecho cuando: las capturas están adjuntas en CP-53.
+- [ ] T6. Revisión en Chrome, Edge y Firefox (RF: RNF de plataforma, idioma y codificación) · Jira: CP-44 · Entrega: mié 9-dic · Depende de: CP-67
+      Qué se hace: recorrer el flujo principal (login, almacenes, productos, usuarios, cerrar sesión) en las últimas versiones de Chrome, Edge y Firefox de escritorio. Revisar que los mensajes estén en español latinoamericano y que los acentos y la «ñ» se vean bien.
+      Hecho cuando: el flujo funciona en los tres navegadores sin textos rotos.
+      Evidencias: una captura del flujo principal en cada navegador; captura de un almacén o producto con acentos y «ñ» (por ejemplo, «Almacén Peñón»); comentario en el ticket con los problemas encontrados, si los hubo.
 
 ## Trazabilidad RF → tarea → Jira
 
-| RF | Tareas | Jira |
+| RF | Tarea | Jira |
 |---|---|---|
-| RF-01 | T3, T4 | CP-27 |
-| RF-02 | T4 | CP-27 |
-| RF-06 | T5 | CP-27 |
-| RF-07 | T7, T14 | CP-22, CP-53 |
-| RF-08 | T3, T5, T6, T14 | CP-27, CP-53 |
-| RF-09 | T13 | CP-66 |
-| RF-10 | T7, T13 | CP-22, CP-66 |
-| RF-11 | T7, T9 | CP-22, CP-57 |
-| RF-13 | T10 | CP-57 |
-| RF-14 | T10 | CP-57 |
-| RF-15 | T10 | CP-57 |
-| RF-16 | T10 | CP-57 |
-| RF-17 | T9 | CP-57 |
-| RF-18 | T9 | CP-57 |
-| RF-19 | T11 | CP-57 |
-| RF-20 | T12 | CP-57 |
-| RF-21 | T11, T12 | CP-57 |
-| RF-41 | T8 | CP-56 |
-| RF-43 | T8 | CP-56 |
+| RF-11 | T4, T5 | CP-57, CP-55 |
+| RF-12 | T5 (lo implementa CP-51) | CP-55 |
+| RF-13 a RF-21 | T3, T4, T5 | CP-54, CP-57, CP-55 |
+| RF-41 | T2 | CP-56 |
+| RF-42 | T3 | CP-54 |
+| RF-43 | T2 | CP-56 |
+| RNF plataforma, idioma y codificación | T6 | CP-44 |

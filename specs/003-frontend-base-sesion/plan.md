@@ -1,151 +1,162 @@
-# Plan técnico — Spec 003
+# Plan técnico — Spec 003 · Módulo 2: Usuarios y base del frontend
 
-> Jira: CP-89 · Responsable: Naomi Montserrat Barrón Martínez
-> Basado en `docs/constitution.md`, en `specs/003-frontend-base-sesion/spec.md` y en el plan general `specs/001-compuparts-mvp/plan.md` (en adelante, «plan 001»). Este plan **no cambia** el plan 001: detalla la parte de frontend base, sesión y usuarios. Si hay diferencias, manda el plan 001.
-> Lo marcado como **(Propuesta)** no está en el plan 001 ni en Jira y se confirma en la revisión del PR.
+- **Épica de Jira:** CP-93 · **Historia:** CP-49
+- **Responsable:** Naomi Montserrat Barrón Martínez
+- **Base:** `specs/003-frontend-base-sesion/spec.md` y el plan general `specs/001-compuparts-mvp/plan.md` (en adelante, «plan 001»).
 
-## 1. Estructura de módulos
+Este plan **no agrega decisiones nuevas**: reúne lo que el plan 001 y los
+tickets de Jira de este módulo ya definen. Si hay diferencias, manda el plan 001.
 
-Estructura del plan 001 §2 (frontend), con los RF de esta spec:
+## 1. Qué hace este módulo y qué hacen otros
+
+| Pieza | Responsable | Jira |
+|---|---|---|
+| Base de `frontend/` | **Naomi** | CP-18 |
+| `ConfirmDialog`, `EmptyState`, `ErrorMessage`, `FormField` | **Naomi** | CP-56 |
+| CRUD de `/api/users` | **Naomi** | CP-54 |
+| Pantalla de usuarios | **Naomi** | CP-57 |
+| Pruebas de la API de usuarios | **Naomi** | CP-55 |
+| Revisión en Chrome, Edge y Firefox | **Naomi** | CP-44 |
+| Base de `backend/` | Diego Joel | CP-19 |
+| Modelo `User` y administrador inicial | Diego Joel | CP-51 |
+| Middlewares `verifyToken` y `requireRole` | Diego Joel | CP-26 |
+| Pantalla de login, `AuthContext`, `useAuth`, `ProtectedRoute` | Diego Joel | CP-27 |
+| Menú por rol y cerrar sesión | Diego Joel | CP-22 |
+
+## 2. Estructura de módulos
+
+Archivos del plan 001 §2 que corresponden a este módulo:
 
 ```
-frontend/
-├── .env.example                 → VITE_API_URL=http://localhost:4000/api (plan 001 §7)
-└── src/
-    ├── main.jsx / App.jsx       → rutas con react-router-dom
-    ├── api/client.js            → instancia de Axios + interceptores (RF-06, RF-08, RF-09, RF-43)
-    ├── context/AuthContext.jsx  → estado de sesión: token y usuario (RF-01, RF-07, RF-08)
-    ├── hooks/useAuth.js         → expone user, isAdmin, login() y logout()
-    ├── routes/ProtectedRoute.jsx → exige sesión (RF-08)
-    ├── routes/AdminRoute.jsx    → exige rol admin (RF-11)
-    ├── pages/LoginPage.jsx      → RF-01, RF-02, RF-06 (mensaje de expiración)
-    ├── pages/UsersPage.jsx      → RF-13 a RF-21
-    └── components/
-        ├── Navbar.jsx           → menú según rol y cerrar sesión (RF-07, RF-10, RF-11)
-        ├── ConfirmDialog.jsx    → confirmación de eliminaciones (RF-20)
-        ├── EmptyState.jsx       → listas vacías (caso límite de la Spec 001)
-        ├── ErrorMessage.jsx     → errores generales de la API (RF-43)
-        └── FormField.jsx        → campo con su mensaje de error (RF-41)
+frontend/src/
+├── api/client.js              → instancia de Axios + interceptores
+├── context/  hooks/  routes/  → carpetas de la estructura (CP-18)
+├── pages/UsersPage.jsx        → RF-13..21 (CP-57)
+├── components/ConfirmDialog.jsx, EmptyState.jsx, ErrorMessage.jsx, FormField.jsx  (CP-56)
+└── main.jsx / App.jsx         → rutas con react-router-dom
+
+backend/
+├── src/controllers/users.controller.js
+├── src/routes/users.routes.js
+└── tests/                     → Vitest + Supertest, un archivo por módulo
 ```
 
-`WarehousesPage.jsx` (Spec 004) y `ProductsPage.jsx` (Spec 005) reutilizan `client.js`, `useAuth`, las rutas protegidas y los componentes comunes.
+Jira CP-18 agrega: `.env.example` con `VITE_API_URL` y `<meta charset="UTF-8">`
+en `index.html`.
 
-## 2. Estado de sesión en el navegador
+## 3. Modelo de datos `User` (plan 001 §3, lo crea CP-51)
 
-El frontend no tiene base de datos; solo guarda la sesión (plan 001 §5, decisión D4):
-
-| Dato | Dónde | Contenido |
+| Campo | Tipo | Reglas |
 |---|---|---|
-| token | `localStorage`, clave `compuparts_token` | JWT recibido de `POST /auth/login` |
-| user | `AuthContext` (memoria) | `{ id, name, email, role }`, tal como lo devuelve la API; nunca contraseña |
-| isAdmin | derivado | `user.role === 'admin'` |
+| name | String | requerido, `trim`, 2–80 caracteres |
+| email | String | requerido, `trim`, `lowercase`, formato de correo, **índice único** (RF-14) |
+| passwordHash | String | requerido, `select: false`; hash bcrypt, costo 10 (RF-17) |
+| role | String | enum `['admin', 'employee']` (RF-16) |
+| timestamps | — | `createdAt`, `updatedAt` |
 
-- Al iniciar la aplicación, `AuthContext` carga el token y llama a `GET /auth/me` para confirmar que sigue vigente (RF-08; RF-45 en backend). Si responde con error 401, se descarta el token.
-- Los permisos se deciden con el rol que devuelve la API, no con el contenido decodificado del token (Spec 001, RNF de seguridad).
-- En la interfaz, `admin` se muestra como «Administrador» y `employee` como «Empleado» (plan 001 §3).
+- `toJSON` elimina `passwordHash` y `__v`: ninguna respuesta lo expone (RF-17).
+- La contraseña en texto plano (mín. 8 caracteres, RF-15) se valida en el
+  controlador **antes** de generar el hash; nunca se guarda.
+- En la interfaz: `admin` = «Administrador», `employee` = «Empleado».
 
-## 3. Flujo de sesión (RF-01, RF-02, RF-06, RF-07, RF-08)
+## 4. Contrato de la API de usuarios (plan 001 §4, Jira CP-54)
 
-1. **Inicio de sesión:** `LoginPage` valida que correo y contraseña no estén vacíos (RF-41) → `login()` envía `POST /auth/login { email, password }` → la API responde `{ data: { token, user } }` → se guardan el token y el usuario → se navega a la pantalla principal del rol (ver Dudas abiertas de la spec).
-2. **Credenciales incorrectas:** 401 `INVALID_CREDENTIALS` → se muestra «Correo o contraseña incorrectos» (RF-02). **(Propuesta)** Se limpia solo el campo contraseña.
-3. **Solicitudes protegidas:** el interceptor de solicitud agrega `Authorization: Bearer <token>`.
-4. **401 `TOKEN_EXPIRED`:** `logout()`, redirección a `/login` y mensaje «Tu sesión expiró» (RF-06).
-5. **401 `AUTH_REQUIRED` o `TOKEN_INVALID`:** `logout()` y redirección a `/login` (RF-08; RF-05, RF-44, RF-45 en backend).
-6. **403 (`FORBIDDEN`, `SELF_ACTION_FORBIDDEN`):** se muestra «No tienes permiso para realizar esta acción» (o el mensaje de la API en el caso de RF-21) **sin** cerrar la sesión (RF-09, RF-21; RF-46 en backend).
-7. **Cerrar sesión:** borra el token de `localStorage` y del contexto, y navega a `/login` (RF-07). **(Propuesta)** La navegación usa `replace` para que «atrás» no regrese a una pantalla protegida (Jira CP-53).
+Base: `/api`. Éxito: `{ "data": ... }`. Error:
+`{ "error": { "code": "...", "message": "texto es-MX", "fields": { ... } } }`.
 
-El interceptor de respuesta es **uno solo** para toda la aplicación, como acordó el equipo (plan 001 §5), para no repetir el manejo de sesión en cada módulo.
-
-## 4. Contrato con la API (consumido por este módulo)
-
-Tomado del plan 001 §4. Éxito: `{ "data": ... }`. Error: `{ "error": { "code", "message", "fields" } }`.
-
-| Uso en la interfaz | Método y ruta | RF |
-|---|---|---|
-| Iniciar sesión | `POST /auth/login` | 01, 02 |
-| Validar la sesión al recargar | `GET /auth/me` | 08 |
-| Lista de usuarios | `GET /users` | 18 |
-| Alta de usuario | `POST /users` | 13–17 |
-| Edición de nombre, rol o contraseña | `PUT /users/:id` | 19, 21 |
-| Eliminación | `DELETE /users/:id` | 20, 21 |
-
-Cómo reacciona la interfaz a cada código (plan 001 §4, «Códigos de error»):
-
-| HTTP / `code` | Comportamiento en la interfaz | RF |
-|---|---|---|
-| 400 `VALIDATION_ERROR` | mensaje junto a cada campo indicado en `fields` (`FormField`) | 15, 16, 41 |
-| 401 `INVALID_CREDENTIALS` | «Correo o contraseña incorrectos» | 02 |
-| 401 `TOKEN_EXPIRED` | cerrar sesión, `/login`, «Tu sesión expiró» | 06 |
-| 401 `AUTH_REQUIRED` / `TOKEN_INVALID` | cerrar sesión e ir a `/login` | 08 |
-| 403 `FORBIDDEN` | «No tienes permiso para realizar esta acción»; la sesión sigue | 09, 11 |
-| 403 `SELF_ACTION_FORBIDDEN` | mensaje de la API; la sesión sigue | 21 |
-| 404 `NOT_FOUND` | mensaje de la API y recarga de la lista | 42 (dependencia) |
-| 409 `DUPLICATE_EMAIL` | mensaje junto al campo correo | 14 |
-| 500 `INTERNAL_ERROR` | mensaje de la API en `ErrorMessage`, sin detalles internos | 43 |
-| Sin respuesta (servidor apagado o sin red) | **(Propuesta)** «No se pudo conectar con el servidor. Intenta de nuevo.» | 43 |
-
-## 5. Pantalla de usuarios (RF-11, RF-13 a RF-21)
-
-- Acceso solo mediante `AdminRoute` (RF-11).
-- **Lista:** tabla con nombre, correo y rol (RF-18); nunca hay columna de contraseña (RF-17). Si la lista falla, se usa `ErrorMessage`.
-- **Alta:** nombre, correo, contraseña (mínimo 8 caracteres, validado antes de enviar) y selector de rol con solo «Administrador» y «Empleado» (RF-13, RF-15, RF-16). El 409 `DUPLICATE_EMAIL` se muestra junto al campo correo (RF-14).
-- **Edición:** nombre, rol y contraseña; el correo se muestra sin poder editarlo (RF-19). En la fila del propio administrador, el selector de rol no permite quitarse el rol de administrador (RF-21).
-- **Eliminación:** «Eliminar» → `ConfirmDialog` → `DELETE /users/:id` solo si se confirma (RF-20). En la fila del propio administrador el botón está desactivado (RF-21); si la API responde 403 `SELF_ACTION_FORBIDDEN`, se muestra su mensaje.
-
-## 6. Navegación por rol (RF-08, RF-10, RF-11)
-
-| Ruta | Protección | Administrador | Empleado |
-|---|---|---|---|
-| `/login` | pública | sí | sí |
-| pantallas de almacenes y productos | `ProtectedRoute` | con opciones de crear, editar y eliminar | solo consulta (RF-10) |
-| pantalla de usuarios | `ProtectedRoute` + `AdminRoute` | sí | no aparece en `Navbar` ni se muestra al escribir la URL (RF-11) |
-
-Los nombres exactos de las rutas de almacenes y productos los definen las Specs 004 y 005.
-
-## 7. Decisiones técnicas
-
-| # | Decisión | Origen | Alternativa descartada | Motivo |
+| Método | Ruta | Acceso | Descripción | RF |
 |---|---|---|---|---|
-| F1 | Token en `localStorage` (`compuparts_token`) + `AuthContext`/`useAuth` | Plan 001 D4 | Cookie `httpOnly` | Coincide con la guía y es simple de demostrar. |
-| F2 | Un solo cliente Axios con interceptores (`api/client.js`) | Plan 001 §5 | Manejar errores en cada pantalla | Un único lugar para el token y la sesión expirada. |
-| F3 | Distinguir `TOKEN_EXPIRED`, otros 401 y 403 | Plan 001 §5 | Tratar todo como sesión expirada | RF-06 exige su mensaje y RF-09 no debe cerrar la sesión. |
-| F4 | `ProtectedRoute` y `AdminRoute` con React Router | Plan 001 §2 | Revisar el rol en cada página | Reglas de acceso en un solo lugar (RF-08, RF-11). |
-| F5 | Ocultar (no desactivar) las opciones por rol con `isAdmin` | Propuesta | Mostrarlas desactivadas | RF-10 y RF-11 piden no mostrarlas. La protección real es del backend. |
-| F6 | Validar en el formulario además del backend | Propuesta | Solo validación del backend | Respuesta inmediata (RF-15, RF-41); el backend sigue siendo la referencia. |
-| F7 | Prohibido `dangerouslySetInnerHTML` | Plan 001 R1 | — | Mitiga el robo del token por XSS al estar en `localStorage`. |
+| GET | `/users` | admin | Lista de usuarios (sin contraseñas) | 18 |
+| POST | `/users` | admin | Alta de usuario | 13–17 |
+| GET | `/users/:id` | admin | Detalle | 18, 42 |
+| PUT | `/users/:id` | admin | Edita nombre, rol o contraseña | 19, 21 |
+| DELETE | `/users/:id` | admin | Elimina usuario | 20, 21 |
 
-## 8. Dependencias
+Códigos de error que usa este módulo (plan 001 §4; la columna RF muestra solo los RF de este módulo):
 
-- **Paquetes** (plan 001 §11): `react`, `react-dom`, `react-router-dom`, `axios`. Esta spec no agrega dependencias.
-- **Backend (Spec 002, Diego Joel):** `POST /auth/login` y `GET /auth/me` (CP-25), `verifyToken` y `requireRole` (CP-26), CRUD `/users` (CP-54).
-- **Módulos que consumen esta base:** almacenes (CP-61, Julio César) y productos (CP-41, Oscar Yael).
-
-## 9. Riesgos
-
-| # | Riesgo | Mitigación | Responsable |
+| HTTP | `code` | Cuándo | RF |
 |---|---|---|---|
-| R1 | Robo del token por XSS | Sin `dangerouslySetInnerHTML`; expiración de 8 h (plan 001 R1) | Naomi |
-| R2 | La API de autenticación no está lista para la revisión del 4-dic (CP-69) | Avanzar con respuestas simuladas identificadas como tales y sustituirlas por la API real antes de cerrar CP-27 (plan 001 R3) | Naomi y Diego Joel |
-| R3 | Las pantallas de almacenes y productos no usan los componentes comunes | Entregar CP-56 pronto y revisar sus PR | Naomi, Julio César y Oscar Yael |
-| R4 | Confundir ocultar botones con seguridad | Los rechazos se prueban directo contra la API en la Spec 002 | Diego Joel |
+| 400 | `VALIDATION_ERROR` | Falta un campo o tiene formato inválido (`fields` dice cuál) | 15, 16, 41 |
+| 403 | `FORBIDDEN` | Sesión válida pero el rol no tiene permiso | 11 |
+| 403 | `SELF_ACTION_FORBIDDEN` | El admin intenta eliminarse o quitarse el rol | 21 |
+| 404 | `NOT_FOUND` | El registro no existe o el ID es inválido | 42 |
+| 409 | `DUPLICATE_EMAIL` | Correo repetido | 14 |
+| 500 | `INTERNAL_ERROR` | Error inesperado; sin detalles internos | 43 |
 
-## 10. Estrategia de pruebas
+`requireRole('admin')` se aplica en todo `/users` (plan 001 §5). Jira CP-54:
+usa el modelo `User` y los middlewares que hace Diego Joel.
 
-Frontend: **manual con evidencia** (plan 001 §10), en Chrome, Edge y Firefox, contra el backend real. Cada caso lleva su RF y una captura en Jira.
+## 5. Frontend base (Jira CP-18)
 
-| Prueba | RF | Jira |
-|---|---|---|
-| Login válido como administrador y como empleado | RF-01 | CP-27 |
-| Login con correo inexistente y con contraseña incorrecta | RF-02 | CP-27 |
-| Token expirado (token de prueba, sin cambiar las 8 h reales) | RF-06 | CP-27 |
-| Escribir la URL de una pantalla protegida sin sesión | RF-08 | CP-53 |
-| Cerrar sesión y pulsar «atrás» | RF-07 | CP-53 |
-| Empleado: sin sección de usuarios ni botones de modificar; URL de usuarios bloqueada | RF-10, RF-11 | CP-22, CP-57, CP-66 |
-| Respuesta 403 muestra el mensaje sin cerrar sesión | RF-09 | CP-66 |
-| Alta válida, correo duplicado, contraseña de 7 y de 8 caracteres | RF-13 a RF-16 | CP-57 |
-| Lista sin contraseñas; edición; eliminar y cancelar | RF-17 a RF-20 | CP-57 |
-| Administrador intenta eliminarse o quitarse el rol | RF-21 | CP-57 |
-| Formulario vacío y servidor apagado | RF-41, RF-43 | CP-56 |
-| Lista vacía en almacenes o productos | caso límite | CP-56 |
+Crear `frontend/` con React + Vite, React Router y Axios, con la estructura
+del plan 001 §2 y `.env.example` con `VITE_API_URL`:
 
-Otro integrante repite al menos el flujo principal (login → navegación por rol → cerrar sesión) en su computadora (Definition of Done, CP-80).
+```
+VITE_API_URL=http://localhost:4000/api
+```
+
+`.env` está en `.gitignore`; solo se versiona `.env.example` (plan 001 §7,
+constitución nº 4). En `index.html` va `<meta charset="UTF-8">` (plan 001 D12).
+
+## 6. Componentes comunes (Jira CP-56)
+
+| Componente | Para qué (Jira CP-56) |
+|---|---|
+| `ConfirmDialog` | Confirmaciones |
+| `EmptyState` | Listas vacías |
+| `ErrorMessage` | Errores de la API con su campo |
+| `FormField` | (Jira CP-56 no detalla más) |
+
+Los usan Julio y Oscar en sus pantallas. Cubre RF-41, RF-43 y el caso límite
+de listas vacías.
+
+## 7. Pantalla de usuarios (Jira CP-57)
+
+Solo para administrador: lista (nombre, correo y rol), alta, edición y
+eliminación con confirmación. La opción de eliminarse a sí mismo aparece
+desactivada. Muestra los errores de la API con `ErrorMessage`.
+
+## 8. Decisiones técnicas del plan 001 que aplican
+
+| # | Decisión (plan 001 §8, resumida) |
+|---|---|
+| D4 | Token en `localStorage` + `AuthContext`/`useAuth` y header Bearer |
+| D6 | `bcryptjs` (costo 10) |
+| D8 | Unicidad sin mayúsculas: correo en minúsculas |
+| D9 | Validación con validadores de Mongoose + revisiones en el controlador; `errorHandler` traduce los errores a `fields` |
+| D10 | Vitest + Supertest + `mongodb-memory-server` |
+| D11 | Administrador inicial con `npm run seed:admin` |
+| D12 | UTF-8 en todo: `<meta charset="UTF-8">`, JSON en UTF-8, `.editorconfig` |
+
+## 9. Dependencias
+
+- **Paquetes (plan 001 §11).** Backend: `express`, `mongoose`, `jsonwebtoken`,
+  `bcryptjs`, `cors`, `dotenv`; desarrollo: `vitest`, `supertest`,
+  `mongodb-memory-server`, `nodemon`. Frontend: `react`, `react-dom`,
+  `react-router-dom`, `axios`.
+- **Entre tickets (Jira):** CP-56 depende de CP-18; CP-54 depende de CP-26 y
+  CP-51; CP-57 depende de CP-56 y CP-54; CP-55 depende de CP-54; CP-44 depende
+  de CP-67.
+
+## 10. Riesgos del plan 001 que tocan este módulo
+
+| # | Riesgo (plan 001 §9) | Mitigación | Responsable |
+|---|---|---|---|
+| R1 | Robo del token por XSS (está en `localStorage`) | React escapa el contenido por defecto; prohibido `dangerouslySetInnerHTML`; expiración de 8 h; RF-45 permite cortar el acceso eliminando al usuario | Naomi |
+| R3 | Retraso en autenticación que bloquea los módulos | El contrato de la API (sección 4) se fija el 1-dic; el frontend puede avanzar con respuestas simuladas | Joel |
+| R5 | Integración tardía | Revisiones de integración el 4-dic y el 8-dic | Osvaldo |
+
+## 11. Estrategia de pruebas
+
+- **Automatizadas (Jira CP-55, plan 001 §10):** Vitest + Supertest con base en
+  memoria, en `users.test.js`. Cada prueba lleva el RF en su nombre, por
+  ejemplo `it('RF-14: rechaza correo duplicado con mayúsculas')`. Casos que
+  pide CP-55: alta, duplicado con mayúsculas, contraseña corta, rol inválido,
+  edición, eliminación, autoeliminación y acceso de empleado (403).
+- **API con Postman (Jira CP-54):** alta correcta, correo duplicado con
+  mayúsculas (409), contraseña corta (400), autoeliminación (403) y lista de
+  usuarios sin contraseñas.
+- **Pantallas (Jira CP-56, CP-57, plan 001 §10):** manual con evidencia
+  (capturas), ejecutada en Chrome, Edge y Firefox.
+- **Navegadores (Jira CP-44):** flujo principal en cada navegador y un almacén
+  o producto con acentos y «ñ».
