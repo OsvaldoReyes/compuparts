@@ -1,6 +1,11 @@
 // Evidencia de CP-58 (RF-23) contra MongoDB Atlas.
 // Uso: npm run check:warehouse   (requiere MONGODB_URI en backend/.env)
 import 'dotenv/config';
+import dns from 'node:dns';
+
+// En algunas redes de Windows el DNS local no responde las consultas SRV que
+// usa mongodb+srv:// (error querySrv ECONNREFUSED). Usamos DNS públicos.
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 import mongoose from 'mongoose';
 import Warehouse from '../src/models/Warehouse.js';
 
