@@ -11,9 +11,11 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
-    "check:warehouse": "node scripts/check-warehouse-index.js"
+    "check:warehouse": "node scripts/check-warehouse-index.js",
+    "seed:admin": "node scripts/seed-admin.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
