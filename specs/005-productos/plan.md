@@ -16,7 +16,7 @@ Este plan se completa cuando el stack esté confirmado.
 
 ## 2. Arquitectura del módulo
 
-- **Backend:** rutas REST bajo `/api/productos`, con validación en el servidor y middleware de sesión y rol aplicado por Diego Joel.
+- **Backend:** rutas REST bajo `/api/products`, con validación en el servidor y middleware de sesión y rol aplicado por Diego Joel.
 - **Frontend:** pantallas de listado, formulario de alta y edición, y confirmación de eliminación. El empleado ve solo el listado y el filtro.
 - **Contrato de respuestas:** acordado con Diego Joel antes de implementar. Los errores de validación indican el campo que falla (RF-41).
 
@@ -40,10 +40,10 @@ Relación: cada producto pertenece a un solo almacén. Al eliminar un almacén, 
 
 | Método | Ruta | Acceso | Requisitos |
 |---|---|---|---|
-| GET | `/api/productos` | Administrador y empleado | RF-36; filtro opcional `?almacen=<id>` (RF-37) |
-| POST | `/api/productos` | Solo administrador | RF-30 a RF-35 |
-| PUT | `/api/productos/:id` | Solo administrador | RF-38 |
-| DELETE | `/api/productos/:id` | Solo administrador | RF-39 |
+| GET | `/api/products` | Administrador y empleado | RF-36; filtro opcional `?warehouse=<id>` (RF-37) |
+| POST | `/api/products` | Solo administrador | RF-30 a RF-35 |
+| PUT | `/api/products/:id` | Solo administrador | RF-38 |
+| DELETE | `/api/products/:id` | Solo administrador | RF-39 |
 
 Cualquier ruta protegida que reciba una solicitud de empleado para crear, editar o eliminar debe responder como no autorizada (RF-09).
 
