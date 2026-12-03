@@ -1,0 +1,65 @@
+/* Estilos de los componentes comunes (CP-56). */
+.cp-error {
+  border: 1px solid #f5c2c7;
+  background: #f8d7da;
+  color: #842029;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.cp-error__message { margin: 0; font-weight: 600; }
+.cp-error__fields { margin: 8px 0 0; padding-left: 20px; }
+
+.cp-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.cp-field__label { font-weight: 600; }
+.cp-field__required { color: #b02a37; }
+.cp-field__input {
+  padding: 8px 10px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font: inherit;
+}
+.cp-field__input--error { border-color: #b02a37; }
+.cp-field__error { margin: 0; color: #b02a37; font-size: 0.9em; }
+
+.cp-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.cp-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  width: min(420px, 90vw);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.cp-dialog__title { margin: 0 0 8px; font-size: 1.2em; }
+.cp-dialog__message { margin: 0 0 20px; }
+.cp-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.cp-btn {
+  padding: 8px 14px;
+  border: 1px solid #adb5bd;
+  border-radius: 6px;
+  background: #f8f9fa;
+  cursor: pointer;
+  font: inherit;
+}
+.cp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.cp-btn--danger { background: #dc3545; border-color: #dc3545; color: #fff; }
+
+.cp-empty {
+  border: 1px dashed #adb5bd;
+  border-radius: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: #495057;
+}
+.cp-empty__title { margin: 0 0 4px; font-weight: 600; font-size: 1.1em; }
+.cp-empty__message { margin: 0; }
+.cp-empty__actions { margin-top: 12px; }
