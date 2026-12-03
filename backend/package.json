@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:warehouse": "node scripts/check-warehouse-index.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -19,6 +20,7 @@
     "mongoose": "^8.9.0"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
     "supertest": "^7.0.0",
     "vitest": "^3.0.0"
   }

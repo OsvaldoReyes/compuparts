@@ -9,7 +9,7 @@ integra a `master` mediante un Pull Request revisado (constitución nº 6).
 
 ## Tareas
 
-- [ ] **T1: Modelo Warehouse.** Schema con nombre único sin distinguir
+- [x] **T1: Modelo Warehouse.** Schema con nombre único sin distinguir
   mayúsculas ni espacios exteriores, y ubicación (Plan 004, sección 3).
   - Jira: **CP-58**
   - RF: RF-22, RF-23
