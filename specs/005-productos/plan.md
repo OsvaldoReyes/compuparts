@@ -40,7 +40,7 @@ Relación: cada producto pertenece a un solo almacén. Al eliminar un almacén, 
 
 | Método | Ruta | Acceso | Requisitos |
 |---|---|---|---|
-| GET | `/api/products` | Administrador y empleado | RF-36; filtro opcional `?almacen=<id>` (RF-37) |
+| GET | `/api/products` | Administrador y empleado | RF-36; filtro opcional `?warehouse=<id>` (RF-37) |
 | POST | `/api/products` | Solo administrador | RF-30 a RF-35 |
 | PUT | `/api/products/:id` | Solo administrador | RF-38 |
 | DELETE | `/api/products/:id` | Solo administrador | RF-39 |
