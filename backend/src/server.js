@@ -19,7 +19,11 @@ async function main() {
     process.exit(1);
   }
 
-  const app = createApp({ corsOrigin: env.corsOrigin });
+  const app = createApp({
+    corsOrigin: env.corsOrigin,
+    jwtSecret: env.jwtSecret,
+    jwtExpiresIn: env.jwtExpiresIn,
+  });
   app.listen(env.port, () => {
     console.log(`Servidor escuchando en http://localhost:${env.port}`);
   });
