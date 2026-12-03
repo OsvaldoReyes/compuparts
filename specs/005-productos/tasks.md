@@ -7,7 +7,7 @@ Cada tarea tiene su condición de terminado. Las referencias a Jira están marca
 
 ## Tareas de backend
 
-- **T-01: Modelo Producto.** Crear el modelo con los campos de la sección 3 del plan.
+- **T-01: Modelo Product.** Crear `backend/src/models/Product.js` con los campos de la sección 3 del plan.
   - Jira: pendiente
   - Terminado cuando: el modelo rechaza un SKU repetido sin importar mayúsculas ni espacios, precio 0, existencias negativas o decimales, y una categoría no permitida (RF-31 a RF-33, RF-35).
 
@@ -43,7 +43,7 @@ Cada tarea tiene su condición de terminado. Las referencias a Jira están marca
 
 ## Pruebas
 
-- **T-09: Pruebas de alta y validaciones.** Cubrir RF-30 a RF-35.
+- **T-09: Pruebas de alta y validaciones.** Cubrir RF-30 a RF-35 en `backend/tests/products.test.js`.
   - Jira: pendiente
   - Terminado cuando: cada caso de rechazo está probado y en verde.
 

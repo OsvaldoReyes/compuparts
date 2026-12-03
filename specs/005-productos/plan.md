@@ -2,13 +2,13 @@
 
 - **Ticket de Jira:** CP-91
 - **Responsable:** Oscar Yael Ruiz García
-- **Estado:** Borrador. Pendiente de confirmar el stack en la reunión de equipo.
+- **Estado:** Borrador. El stack ya está confirmado; faltan las decisiones de la tabla siguiente.
 
-## 1. Decisiones pendientes del equipo
+## 1. Decisiones del equipo
 
-| Tema | Opciones | Responsable de confirmar |
+| Tema | Decisión | Responsable |
 |---|---|---|
-| Stack general | Node.js + Express + MongoDB (requisito de la guía del profe), con React + Vite en el frontend | Equipo, con Osvaldo |
+| Stack general | Confirmado: backend en Node.js + Express + MongoDB con Mongoose; frontend en React + Vite. Confirmado por Osvaldo Reyes el 2 de diciembre de 2026. | Osvaldo Reyes |
 | Almacenamiento del token en el navegador | Por definir en este plan | Diego Joel |
 | Identificador de almacén en el producto | Referencia al identificador interno del almacén (acordado con Julio) | Julio y Oscar |
 
@@ -20,17 +20,19 @@ Este plan se completa cuando el stack esté confirmado.
 - **Frontend:** pantallas de listado, formulario de alta y edición, y confirmación de eliminación. El empleado ve solo el listado y el filtro.
 - **Contrato de respuestas:** acordado con Diego Joel antes de implementar. Los errores de validación indican el campo que falla (RF-41).
 
-## 3. Modelo de datos: Producto
+## 3. Modelo de datos: Product
+
+Archivo: `backend/src/models/Product.js`. Los nombres de campo son los del Spec 001 (plan 001, sección de modelos).
 
 | Campo | Tipo | Reglas |
 |---|---|---|
-| `nombre` | texto | obligatorio |
-| `sku` | texto | obligatorio, único, normalizado (sin mayúsculas ni espacios exteriores) |
-| `categoria` | enumeración | una de las nueve categorías permitidas (RF-35) |
-| `marca` | texto | obligatorio |
-| `precio` | número | mayor que 0 (RF-32) |
-| `existencias` | entero | mayor o igual a 0 (RF-33) |
-| `almacen` | referencia a Almacén | obligatorio, debe existir (RF-34) |
+| `name` | texto | obligatorio, `trim`, entre 2 y 120 caracteres |
+| `sku` | texto | obligatorio, único, `trim` y `uppercase` (RF-31) |
+| `category` | enumeración | una de las nueve categorías permitidas (RF-35) |
+| `brand` | texto | obligatorio, `trim`, entre 1 y 60 caracteres |
+| `price` | número | mayor que 0 (RF-32) |
+| `stock` | entero | mayor o igual a 0 (RF-33) |
+| `warehouse` | referencia `ObjectId` a `'Warehouse'` | obligatorio, con índice; que exista se valida en el controlador (RF-34) |
 
 Relación: cada producto pertenece a un solo almacén. Al eliminar un almacén, sus productos se eliminan en cascada (RF-28, módulo de almacenes de Julio).
 

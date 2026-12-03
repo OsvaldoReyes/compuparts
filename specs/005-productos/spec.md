@@ -44,6 +44,7 @@ Los criterios completos están en el Spec 001. Aquí se listan los que cubre est
 - El SKU es un identificador comercial único. No es el identificador interno de la base de datos.
 - Un producto con cero existencias es válido: sigue en el catálogo.
 - El nombre del almacén se obtiene de la relación con el almacén; no se guarda como texto en el producto.
+- Los nombres de campo del modelo son `name`, `sku`, `category`, `brand`, `price`, `stock` y `warehouse`, igual que en el Spec 001. El texto de los requisitos se mantiene en español; los nombres técnicos van en inglés (ver plan 005, sección 3).
 
 ## 6. Requisitos no funcionales aplicables
 
