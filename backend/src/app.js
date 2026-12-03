@@ -1,10 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
 
 // Crea la app Express sin levantar el puerto, para poder probarla con Supertest.
-export function createApp({ corsOrigin = 'http://localhost:5173' } = {}) {
+// jwtSecret y jwtExpiresIn los usan el login y verifyToken (CP-25, CP-26).
+export function createApp({ corsOrigin = 'http://localhost:5173', jwtSecret, jwtExpiresIn = '8h' } = {}) {
   const app = express();
+
+  app.locals.jwtSecret = jwtSecret;
+  app.locals.jwtExpiresIn = jwtExpiresIn;
 
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json());
@@ -14,7 +19,9 @@ export function createApp({ corsOrigin = 'http://localhost:5173' } = {}) {
     res.json({ data: { status: 'ok' } });
   });
 
-  // Aquí se montarán las rutas de cada módulo (auth, users, warehouses, products).
+  app.use('/api/auth', authRoutes);
+
+  // Aquí se montarán las rutas de los demás módulos (users, warehouses, products).
 
   app.use(notFound);
   app.use(errorHandler);
