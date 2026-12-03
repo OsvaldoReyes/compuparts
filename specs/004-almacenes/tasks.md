@@ -16,7 +16,7 @@ integra a `master` mediante un Pull Request revisado (constitución nº 6).
   - Terminado cuando: el modelo exige nombre y ubicación, y rechaza «Norte» y
     « norte » como duplicados; la prueba está en verde.
 
-- [ ] **T2: API de consulta, alta y edición.** `GET /api/warehouses` con el
+- [x] **T2: API de consulta, alta y edición.** `GET /api/warehouses` con el
   número de productos, `POST` y `PUT`.
   - Jira: **CP-59**
   - RF: RF-22, RF-23, RF-24, RF-25
