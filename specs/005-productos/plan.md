@@ -2,13 +2,13 @@
 
 - **Ticket de Jira:** CP-91
 - **Responsable:** Oscar Yael Ruiz García
-- **Estado:** Borrador. Pendiente de confirmar el stack en la reunión de equipo.
+- **Estado:** Borrador. El stack ya está confirmado; faltan las decisiones de la tabla siguiente.
 
-## 1. Decisiones pendientes del equipo
+## 1. Decisiones del equipo
 
-| Tema | Opciones | Responsable de confirmar |
+| Tema | Decisión | Responsable |
 |---|---|---|
-| Stack general | Node.js + Express + MongoDB (requisito de la guía del profe), con React + Vite en el frontend | Equipo, con Osvaldo |
+| Stack general | Confirmado: backend en Node.js + Express + MongoDB con Mongoose; frontend en React + Vite. Confirmado por Osvaldo Reyes el 2 de diciembre de 2026. | Osvaldo Reyes |
 | Almacenamiento del token en el navegador | Por definir en este plan | Diego Joel |
 | Identificador de almacén en el producto | Referencia al identificador interno del almacén (acordado con Julio) | Julio y Oscar |
 
