@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import DemoComponentes from './pages/DemoComponentes.jsx';
+import ProductsPage from './pages/ProductsPage.jsx';
 
 // Rutas base del proyecto (CP-18).
 // Cada módulo reemplaza su marcador por su pantalla:
@@ -10,6 +11,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<h1>CompuParts · Inicio de sesión</h1>} />
       <Route path="/" element={<h1>CompuParts · Inicio</h1>} />
+      <Route path="/productos" element={<ProductsPage />} />
       {import.meta.env.DEV && <Route path="/demo-componentes" element={<DemoComponentes />} />}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
