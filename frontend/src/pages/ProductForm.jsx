@@ -84,7 +84,7 @@ export default function ProductForm({ producto, almacenes, onGuardar, onCancelar
         ))}
       </FormField>
       <FormField label="Marca" name="brand" value={valores.brand} onChange={cambiar} error={fields.brand} required />
-      <FormField label="Precio" name="price" type="number" step="0.01" min="0" value={valores.price} onChange={cambiar} error={fields.price} required />
+      <FormField label="Precio" name="price" type="number" step="0.01" min="0.01" value={valores.price} onChange={cambiar} error={fields.price} required />
       <FormField label="Existencias" name="stock" type="number" step="1" min="0" value={valores.stock} onChange={cambiar} error={fields.stock} required />
       <FormField label="Almacén" name="warehouse" as="select" value={valores.warehouse} onChange={cambiar} error={fields.warehouse} required>
         <option value="">Selecciona un almacén</option>
