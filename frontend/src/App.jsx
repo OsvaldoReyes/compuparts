@@ -3,6 +3,8 @@ import DemoComponentes from './pages/DemoComponentes.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
+import AdminRoute from './routes/AdminRoute.jsx';
+import UsersPage from './pages/UsersPage.jsx';
 import ProductsPage from './pages/ProductsPage.jsx';
 
 // Rutas base del proyecto (CP-18) con sesión (CP-27) y menú por rol (CP-22).
@@ -19,6 +21,10 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<h1>CompuParts · Inicio</h1>} />
           <Route path="/productos" element={<ProductsPage />} />
+          {/* CP-57 · RF-11: solo el administrador entra a /usuarios. */}
+          <Route element={<AdminRoute />}>
+            <Route path="/usuarios" element={<UsersPage />} />
+          </Route>
         </Route>
       </Route>
       {import.meta.env.DEV && <Route path="/demo-componentes" element={<DemoComponentes />} />}
