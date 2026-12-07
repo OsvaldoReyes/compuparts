@@ -24,7 +24,7 @@ integra a `master` mediante un Pull Request revisado (constitución nº 6).
   - Terminado cuando: las pruebas de crear, nombre duplicado, listar con el
     número de productos y editar están en verde.
 
-- [ ] **T3: Eliminación en cascada.** `DELETE /api/warehouses/:id?confirmCount=N`
+- [x] **T3: Eliminación en cascada.** `DELETE /api/warehouses/:id?confirmCount=N`
   con transacción y verificación del número de productos (Plan 004,
   sección 5).
   - Jira: **CP-60**

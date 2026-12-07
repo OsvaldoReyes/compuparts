@@ -102,3 +102,57 @@ export async function updateWarehouse(req, res, next) {
     next(err?.code === 11000 ? duplicateError() : err);
   }
 }
+
+// confirmCount debe ser un entero mayor o igual a 0 (plan.md §5).
+function parseConfirmCount(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  return Number(value);
+}
+
+// El número de productos cambió entre la alerta y la confirmación → 409 (RF-47).
+// fields.productCount trae el número actual para que el frontend repita la alerta.
+function countChangedError(productCount) {
+  return new AppError(
+    409,
+    'WAREHOUSE_COUNT_CHANGED',
+    `El número de productos del almacén cambió. Ahora tiene ${productCount}. Confirma de nuevo.`,
+    { productCount }
+  );
+}
+
+// DELETE /api/warehouses/:id?confirmCount=N  (RF-26, RF-28, RF-47): solo administrador.
+// Borra el almacén y sus productos en una transacción: todo o nada.
+export async function deleteWarehouse(req, res, next) {
+  let session;
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) throw notFoundError();
+
+    const confirmCount = parseConfirmCount(req.query.confirmCount);
+    if (confirmCount === null) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Hay datos inválidos. Corrige los campos indicados.', {
+        confirmCount: 'Indica el número de productos confirmado (entero mayor o igual a 0).',
+      });
+    }
+
+    let deletedProducts = 0;
+    session = await mongoose.startSession();
+    await session.withTransaction(async () => {
+      const warehouse = await Warehouse.findById(id).session(session);
+      if (!warehouse) throw notFoundError();
+
+      const productCount = await Product.countDocuments({ warehouse: warehouse._id }).session(session);
+      if (productCount !== confirmCount) throw countChangedError(productCount); // RF-47
+
+      const result = await Product.deleteMany({ warehouse: warehouse._id }).session(session); // RF-28
+      await Warehouse.deleteOne({ _id: warehouse._id }).session(session); // RF-26, RF-28
+      deletedProducts = result.deletedCount;
+    });
+
+    res.json({ data: { _id: id, deletedProducts } });
+  } catch (err) {
+    next(err);
+  } finally {
+    if (session) await session.endSession();
+  }
+}
