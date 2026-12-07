@@ -5,12 +5,14 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import AdminRoute from './routes/AdminRoute.jsx';
 import UsersPage from './pages/UsersPage.jsx';
+import ProductsPage from './pages/ProductsPage.jsx';
 
 // Rutas base del proyecto (CP-18) con sesión (CP-27) y menú por rol (CP-22).
 // /login es público. Todo lo demás va dentro de <ProtectedRoute> (RF-08) y de
 // <AppLayout>, que pone el menú arriba. Las pantallas solo para administrador van
 // además dentro de <AdminRoute> (RF-11), en src/routes/AdminRoute.jsx.
 // /demo-componentes solo existe en modo desarrollo (CP-56).
+// /productos (CP-41) requiere sesión y usa el menú de AppLayout.
 export default function App() {
   return (
     <Routes>
@@ -18,6 +20,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<h1>CompuParts · Inicio</h1>} />
+          <Route path="/productos" element={<ProductsPage />} />
           {/* CP-57 · RF-11: solo el administrador entra a /usuarios. */}
           <Route element={<AdminRoute />}>
             <Route path="/usuarios" element={<UsersPage />} />
