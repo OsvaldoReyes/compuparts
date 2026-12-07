@@ -5,6 +5,7 @@ import ProductForm from './ProductForm.jsx';
 
 // CP-41 · Pantalla de productos (RF-30 a RF-39): listado, alta, edición
 // (incluido cambiar de almacén) y eliminación con confirmación.
+// CP-65 · Filtro por almacén (RF-37): el selector manda ?warehouse=<id>.
 // Respuesta de la API (CP-39): { data: [ { _id, name, sku, category, brand,
 // price, stock, warehouse: { _id, name } | null } ] }.
 // Mientras no exista el interceptor de sesión (CP-27), el token se lee aquí
@@ -23,6 +24,7 @@ const formatoPrecio = new Intl.NumberFormat('es-MX', { style: 'currency', curren
 export default function ProductsPage() {
   const [productos, setProductos] = useState([]);
   const [almacenes, setAlmacenes] = useState([]);
+  const [almacenFiltro, setAlmacenFiltro] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -38,8 +40,12 @@ export default function ProductsPage() {
     setCargando(true);
     setError(null);
     try {
+      const configProductos = {
+        ...conToken(),
+        params: almacenFiltro ? { warehouse: almacenFiltro } : {},
+      };
       const [respProductos, respAlmacenes] = await Promise.all([
-        client.get('/products', conToken()),
+        client.get('/products', configProductos),
         client.get('/warehouses', conToken()),
       ]);
       setProductos(respProductos.data.data || []);
@@ -49,7 +55,7 @@ export default function ProductsPage() {
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [almacenFiltro]);
 
   useEffect(() => {
     cargarProductos();
@@ -107,10 +113,24 @@ export default function ProductsPage() {
         />
       )}
 
+      <div style={{ margin: '16px 0' }}>
+        <label htmlFor="filtro-almacen">Almacén: </label>
+        <select
+          id="filtro-almacen"
+          value={almacenFiltro}
+          onChange={(e) => setAlmacenFiltro(e.target.value)}
+        >
+          <option value="">Todos los almacenes</option>
+          {almacenes.map((a) => (
+            <option key={a._id} value={a._id}>{a.name}</option>
+          ))}
+        </select>
+      </div>
+
       {cargando && <p>Cargando productos…</p>}
 
       {!cargando && !error && productos.length === 0 && (
-        <EmptyState title="No hay productos" message="Todavía no se ha registrado ningún producto." />
+        <EmptyState title="No hay productos" message="No hay productos para el almacén seleccionado." />
       )}
 
       {!cargando && productos.length > 0 && (
