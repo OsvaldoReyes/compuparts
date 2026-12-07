@@ -85,7 +85,8 @@ Sigue la sección 6 y la decisión D7 del Plan 001.
 3. Si se cancela, **no se envía ninguna petición** (RF-29).
 4. Si se confirma, se envía `DELETE /api/warehouses/:id?confirmCount=N`.
 5. Si la respuesta es 409 `WAREHOUSE_COUNT_CHANGED`, se vuelve a mostrar la
-   alerta con el número que trae la respuesta (RF-47).
+   alerta con el número que trae la respuesta en `error.fields.productCount`
+   (RF-47).
 
 **Backend** (`warehouses.controller.js`)
 ```js
