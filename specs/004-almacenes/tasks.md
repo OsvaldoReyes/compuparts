@@ -34,7 +34,7 @@ integra a `master` mediante un Pull Request revisado (constitución nº 6).
     (se eliminan solo los suyos) y número de productos distinto (no se
     elimina nada) están en verde.
 
-- [ ] **T4: Pantalla de almacenes.** `WarehousesPage.jsx` con tabla, formulario
+- [x] **T4: Pantalla de almacenes.** `WarehousesPage.jsx` con tabla, formulario
   de alta y edición, y alertas de eliminación.
   - Jira: **CP-61**
   - RF: RF-22 a RF-29, RF-47
@@ -43,12 +43,13 @@ integra a `master` mediante un Pull Request revisado (constitución nº 6).
     uno con productos, y cancela sin cambios; la alerta se repite con el
     número nuevo si cambió.
 
-- [ ] **T5: Pruebas integradas y evidencia.** Matriz RF → prueba del módulo.
+- [x] **T5: Pruebas integradas y evidencia.** Matriz RF → prueba del módulo.
   - Jira: **CP-62**
   - RF: RF-22 a RF-29, RF-47
   - Depende de: T1 a T4
   - Terminado cuando: cada RF del módulo tiene una prueba en verde y la
     evidencia está enlazada en Jira.
+  - Matriz RF → prueba: `evidencia.md`.
 
 ## Trazabilidad RF → tarea
 
