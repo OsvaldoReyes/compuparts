@@ -1,0 +1,27 @@
+/* Pantalla de almacenes (CP-61). Mismo estilo que la pantalla de usuarios. */
+.cp-warehouses { max-width: 960px; margin: 0 auto; }
+.cp-warehouses__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cp-warehouses__aviso {
+  background: #d1e7dd;
+  border: 1px solid #a3cfbb;
+  color: #0a3622;
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.cp-warehouses__form {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  max-width: 480px;
+}
+.cp-warehouses__form h2 { margin-top: 0; font-size: 1.15em; }
+.cp-warehouses__acciones { display: flex; justify-content: flex-end; gap: 8px; }
+.cp-warehouses__tabla { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.cp-warehouses__tabla th,
+.cp-warehouses__tabla td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+.cp-warehouses__tabla th { background: #f8f9fa; }
+.cp-warehouses__tabla .cp-warehouses__num { text-align: right; }
+.cp-warehouses__desc { display: block; color: #6c757d; font-size: 0.9em; margin-top: 2px; }
+.cp-warehouses__botones { display: flex; gap: 8px; }
+.cp-btn--primary { background: #0d6efd; border-color: #0d6efd; color: #fff; }
