@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import client from '../api/client.js';
 import { ConfirmDialog, EmptyState, ErrorMessage } from '../components';
+import useAuth from '../hooks/useAuth.js';
 import ProductForm from './ProductForm.jsx';
 
 // CP-41 · Pantalla de productos (RF-30 a RF-39): listado, alta, edición
@@ -8,20 +9,15 @@ import ProductForm from './ProductForm.jsx';
 // CP-65 · Filtro por almacén (RF-37): el selector manda ?warehouse=<id>.
 // Respuesta de la API (CP-39): { data: [ { _id, name, sku, category, brand,
 // price, stock, warehouse: { _id, name } | null } ] }.
-// Mientras no exista el interceptor de sesión (CP-27), el token se lee aquí
-// de localStorage con la clave del plan 002 (compuparts_token).
-// Ocultar los botones de modificar para el empleado queda para CP-66; la API
-// ya rechaza esas operaciones si no eres administrador (RF-09).
-const TOKEN_KEY = 'compuparts_token';
-
-function conToken() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return { headers: token ? { Authorization: `Bearer ${token}` } : {} };
-}
+// El token lo agrega el interceptor de src/api/client.js (CP-27).
+// CP-66 · RF-09, RF-10: el empleado ve la lista en solo consulta. Los botones de
+// crear, editar y eliminar, el formulario y el diálogo solo existen si isAdmin.
+// La API también rechaza esas operaciones si no eres administrador.
 
 const formatoPrecio = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 export default function ProductsPage() {
+  const { isAdmin } = useAuth();
   const [productos, setProductos] = useState([]);
   const [almacenes, setAlmacenes] = useState([]);
   const [almacenFiltro, setAlmacenFiltro] = useState('');
@@ -40,13 +36,9 @@ export default function ProductsPage() {
     setCargando(true);
     setError(null);
     try {
-      const configProductos = {
-        ...conToken(),
-        params: almacenFiltro ? { warehouse: almacenFiltro } : {},
-      };
       const [respProductos, respAlmacenes] = await Promise.all([
-        client.get('/products', configProductos),
-        client.get('/warehouses', conToken()),
+        client.get('/products', { params: almacenFiltro ? { warehouse: almacenFiltro } : {} }),
+        client.get('/warehouses'),
       ]);
       setProductos(respProductos.data.data || []);
       setAlmacenes(respAlmacenes.data.data || []);
@@ -64,10 +56,10 @@ export default function ProductsPage() {
   async function guardar(datos) {
     // Si falla, ProductForm muestra el error junto a cada campo (RF-41).
     if (formulario === 'nuevo') {
-      await client.post('/products', datos, conToken());
+      await client.post('/products', datos);
       setAviso('Producto creado.');
     } else {
-      await client.put(`/products/${formulario._id}`, datos, conToken());
+      await client.put(`/products/${formulario._id}`, datos);
       setAviso('Producto actualizado.');
     }
     setFormulario(null);
@@ -78,7 +70,7 @@ export default function ProductsPage() {
     setEliminando(true);
     setError(null);
     try {
-      await client.delete(`/products/${porEliminar._id}`, conToken());
+      await client.delete(`/products/${porEliminar._id}`);
       setAviso('Producto eliminado.');
       setPorEliminar(null);
       await cargarProductos();
@@ -94,7 +86,7 @@ export default function ProductsPage() {
     <main style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>Productos</h1>
-        {!formulario && (
+        {isAdmin && !formulario && (
           <button type="button" className="cp-btn" onClick={() => { setAviso(''); setFormulario('nuevo'); }}>
             + Nuevo producto
           </button>
@@ -104,7 +96,7 @@ export default function ProductsPage() {
       {aviso && <p role="status" style={{ color: '#0f5132' }}>{aviso}</p>}
       <ErrorMessage error={error} />
 
-      {formulario && (
+      {isAdmin && formulario && (
         <ProductForm
           producto={formulario === 'nuevo' ? null : formulario}
           almacenes={almacenes}
@@ -143,7 +135,7 @@ export default function ProductsPage() {
               <th style={{ ...celdaEncabezado, textAlign: 'right' }}>Precio</th>
               <th style={{ ...celdaEncabezado, textAlign: 'right' }}>Existencias</th>
               <th style={celdaEncabezado}>Almacén</th>
-              <th style={celdaEncabezado}>Acciones</th>
+              {isAdmin && <th style={celdaEncabezado}>Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -155,14 +147,16 @@ export default function ProductsPage() {
                 <td style={{ ...celda, textAlign: 'right' }}>{formatoPrecio.format(producto.price)}</td>
                 <td style={{ ...celda, textAlign: 'right' }}>{producto.stock}</td>
                 <td style={celda}>{producto.warehouse?.name ?? '—'}</td>
-                <td style={{ ...celda, whiteSpace: 'nowrap' }}>
-                  <button type="button" className="cp-btn" onClick={() => { setAviso(''); setFormulario(producto); }}>
-                    Editar
-                  </button>{' '}
-                  <button type="button" className="cp-btn cp-btn--danger" onClick={() => { setAviso(''); setPorEliminar(producto); }}>
-                    Eliminar
-                  </button>
-                </td>
+                {isAdmin && (
+                  <td style={{ ...celda, whiteSpace: 'nowrap' }}>
+                    <button type="button" className="cp-btn" onClick={() => { setAviso(''); setFormulario(producto); }}>
+                      Editar
+                    </button>{' '}
+                    <button type="button" className="cp-btn cp-btn--danger" onClick={() => { setAviso(''); setPorEliminar(producto); }}>
+                      Eliminar
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -170,7 +164,7 @@ export default function ProductsPage() {
       )}
 
       <ConfirmDialog
-        open={Boolean(porEliminar)}
+        open={isAdmin && Boolean(porEliminar)}
         title="¿Eliminar este producto?"
         message={porEliminar ? `Se eliminará «${porEliminar.name}» (${porEliminar.sku}). Esta acción no se puede deshacer.` : ''}
         confirmText="Eliminar"
