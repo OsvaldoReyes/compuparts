@@ -39,6 +39,16 @@ y la parte visual se demuestra con las capturas de CP-61.
 | `backend/tests/warehouses.api.test.js` | 18 | CP-59 · API de consulta, alta y edición |
 | `backend/tests/warehouses.delete.test.js` | 15 | CP-60 · borrado en cascada |
 | `backend/tests/warehouses.flow.test.js` | 6 | CP-62 · flujos completos con productos |
+| `backend/tests/performance.test.js` | 8 | CP-68 · 500 productos, tiempos y persistencia |
+
+## CP-68 · Persistencia y rendimiento (RF-40 y RNF < 2 s)
+
+| Qué | Cómo se comprueba |
+|---|---|
+| 500 productos de prueba en 5 almacenes | `npm run seed:products` (`scripts/seed-products.js`) |
+| Cada operación tarda menos de 2 s | `npm run perf:products` contra la API real y `tests/performance.test.js` |
+| Los datos siguen al reiniciar (RF-40) | `npm run seed:products -- --count` antes y después de reiniciar, y `tests/performance.test.js` |
+| Borrar solo los datos de prueba | `npm run seed:products -- --clean` |
 
 ## Evidencia en Jira
 
@@ -48,3 +58,5 @@ y la parte visual se demuestra con las capturas de CP-61.
 - CP-61: capturas de la pantalla (crear, duplicado, editar, eliminar vacío,
   eliminar con productos y cancelar).
 - CP-62: captura de `npm test` con todas las pruebas en verde.
+- CP-68: tabla de tiempos, captura de Postman con 500 productos y capturas
+  antes y después de reiniciar.
