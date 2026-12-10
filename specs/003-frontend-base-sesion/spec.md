@@ -6,7 +6,7 @@
 - **Ticket de la documentación original:** CP-89
 - **Responsable:** Naomi Montserrat Barrón Martínez
 - **Spec general de referencia:** `specs/001-compuparts-mvp/spec.md` (Spec 001)
-- **Estado:** Borrador
+- **Estado:** Implementada y cerrada (9-dic-2026)
 
 Esta spec **no crea requisitos nuevos**: cada RF se copia tal como está en la
 Spec 001. Debajo de cada RF se indica qué ticket de Jira lo cubre y lo que ese
@@ -152,9 +152,13 @@ Tomados del «Hecho cuando» de cada ticket:
 - CP-55: `npm test` pasa en verde con al menos un caso por RF.
 - CP-44: el flujo funciona en los tres navegadores sin textos rotos.
 
-## Dudas abiertas
+## Dudas resueltas
 1. RF-19 permite editar la contraseña, pero ni la Spec 001 ni el plan 001
-   indican qué pasa si al editar se deja vacía. Confirmar con el equipo.
-2. La spec 002 (Diego Joel) todavía lista CP-54 y CP-55 como suyas; tras la
-   reorganización del 1-dic son de este módulo. Confirmar con Diego Joel y
-   Osvaldo.
+   indicaban qué pasa si al editar se deja vacía.
+   **Resuelta:** si no se envía una contraseña nueva, se conserva la anterior.
+   Implementado en CP-54 y comprobado en CP-55 con la prueba «RF-19: si no se
+   envía contraseña, la anterior se conserva».
+2. La spec 002 (Diego Joel) listaba CP-54 y CP-55 como suyas; tras la
+   reorganización del 1-dic son de este módulo.
+   **Resuelta:** la spec 002 ya no incluye CP-54 ni CP-55; ambas tareas se
+   desarrollaron y cerraron en este módulo.
